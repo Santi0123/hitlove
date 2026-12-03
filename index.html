@@ -120,7 +120,7 @@
 
   /* progreso */
   .progreso { width: 100%; max-width: 300px; margin-top: 14px; }
-  .barra { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .barra { cursor: pointer; padding: 8px 0; background-clip: content-box !important; height: 21px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
   .barra div { height: 100%; width: 0%; border-radius: 5px; background: linear-gradient(90deg, var(--rosa), var(--naranja)); transition: width .4s linear; }
   .tiempos { display: flex; justify-content: space-between; font-size: 11px; opacity: .55; margin-top: 6px; font-variant-numeric: tabular-nums; }
 
@@ -438,6 +438,14 @@ if (!cancion) {
       sonando ? player.pauseVideo() : player.playVideo();
     };
     $("reiniciar").onclick = () => { if (player) { player.seekTo(0, true); player.playVideo(); } };
+    // tocar la barra para saltar a esa parte de la canción
+    document.querySelector(".barra").onclick = (ev) => {
+      if (!player || !player.getDuration) return;
+      const r = ev.currentTarget.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+      player.seekTo(player.getDuration() * x, true);
+      setTimeout(progreso, 150);
+    };
 
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player("yt", {
