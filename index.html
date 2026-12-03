@@ -50,7 +50,7 @@
   main {
     position: relative; z-index: 1; min-height: 100dvh; max-width: 440px; margin: 0 auto;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: calc(18px + env(safe-area-inset-top)) 22px 100px; text-align: center;
+    padding: calc(18px + env(safe-area-inset-top)) 22px 70px; text-align: center;
   }
   .logo {
     font-family: "Pacifico", cursive; font-size: 38px; line-height: 1;
@@ -232,15 +232,13 @@
   }
   .inicio p { margin-top: 26px; font-size: 19px; font-weight: 600; line-height: 1.4; max-width: 280px; }
 
-  /* ===== Spotify escondido ===== */
-  .spotify-caja { position: fixed; left: 0; right: 0; bottom: 0; height: 80px; overflow: hidden; z-index: 5; }
-  .spotify-tapa {
-    position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px;
-    background: linear-gradient(180deg, rgba(13,6,24,.92), #0d0618); font-size: 12px; letter-spacing: 3px;
-    color: rgba(255,255,255,.4); text-transform: uppercase;
-    padding-bottom: env(safe-area-inset-bottom);
+  /* ===== Reproductor de YouTube escondido (solo se oye) ===== */
+  .oculto { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
+  .pie {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; text-align: center;
+    padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); font-size: 12px; letter-spacing: 4px;
+    color: rgba(255, 210, 63, .55); text-transform: uppercase;
   }
-  .spotify-tapa b { color: #1ed760; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -251,32 +249,30 @@
 
 <main id="app"></main>
 
-<div class="spotify-caja"><div id="spotify"></div><div class="spotify-tapa">♥ suena con <b>Spotify</b></div></div>
+<div class="oculto"><div id="yt"></div></div>
+<div class="pie">⚡ HitLove · 14 ⚡</div>
 
 <script>
 /* ============================================================
    🎵 LISTA DE CANCIONES — aquí es lo único que hay que tocar
    ------------------------------------------------------------
-   spotify → enlace de la canción en Spotify
+   yt      → códigos de vídeo de YouTube: [principal, reserva]
+             (el código es lo que va después de "watch?v=" en el enlace)
    nota    → dedicatoria o recuerdo (opcional, puede ir vacía "")
    El número de carta es la posición: la primera es ?c=1, la segunda ?c=2...
    ============================================================ */
 const CANCIONES = [
-  /* 1 */ { titulo: "La Salvación",                    artista: "Arde Bogotá",    anio: 2023, spotify: "https://open.spotify.com/track/0txzIz1WcoAn6m07xypcD5", nota: "" },
-  /* 2 */ { titulo: "Recuerdos del Baile",             artista: "Ultraligera",    anio: 2022, spotify: "https://open.spotify.com/track/3WPMrxqeyu5tegFfmS3JLz", nota: "" },
-  /* 3 */ { titulo: "Nothing Else Matters",            artista: "Metallica",      anio: 1991, spotify: "https://open.spotify.com/track/2CtemffYhT0DJWcT1XW047", nota: "" },
-  /* 4 */ { titulo: "Si Me Necesitas, Llámame",        artista: "Siloé",          anio: 2023, spotify: "https://open.spotify.com/track/4DEdfr4plBy97DH4YPg4At", nota: "" },
-  /* 5 */ { titulo: "Todo Contigo",                    artista: "Álvaro de Luna", anio: 2023, spotify: "https://open.spotify.com/track/4rQu72zFJz3qne1bnEkVSt", nota: "" },
-  /* 6 */ { titulo: "Hoy Es el Día",                   artista: "Carlos Sadness", anio: 2012, spotify: "https://open.spotify.com/track/64r7B5Wn7r1E9zTQxLi7l9", nota: "" },
-  /* 7 */ { titulo: "La Vereda de la Puerta de Atrás", artista: "Extremoduro",    anio: 2002, spotify: "https://open.spotify.com/track/4kJP8Z888wREJ8bRMWNMuk", nota: "" },
+  /* 1 */ { titulo: "La Salvación",                    artista: "Arde Bogotá",    anio: 2023, yt: ["f-pU2VGwheo", "SIdKGqtub3A"], nota: "" },
+  /* 2 */ { titulo: "Recuerdos del Baile",             artista: "Ultraligera",    anio: 2022, yt: ["jmU2lm0lqWY", "fe__LWSp7Ko"], nota: "" },
+  /* 3 */ { titulo: "Nothing Else Matters",            artista: "Metallica",      anio: 1991, yt: ["tAGnKpE4NCI", "HyrWd_gfQNQ"], nota: "" },
+  /* 4 */ { titulo: "Si Me Necesitas, Llámame",        artista: "Siloé",          anio: 2023, yt: ["vKPXcUdjGrg", "5RYP68Sxhzk"], nota: "" },
+  /* 5 */ { titulo: "Todo Contigo",                    artista: "Álvaro de Luna", anio: 2023, yt: ["f5ErXHwDBJ0", "Y5_Nb6Cfg98"], nota: "" },
+  /* 6 */ { titulo: "Hoy Es el Día",                   artista: "Carlos Sadness", anio: 2012, yt: ["y82dA-vJzDA", "7FIzNJDNqTU"], nota: "" },
+  /* 7 */ { titulo: "La Vereda de la Puerta de Atrás", artista: "Extremoduro",    anio: 2002, yt: ["eBvNYtyKQlk", "pHnjWU7WSe8"], nota: "" },
 ];
 
 /* ---------- utilidades ---------- */
 const $ = (id) => document.getElementById(id);
-function idDeSpotify(enlace) {
-  const m = (enlace || "").match(/track[\/:]([A-Za-z0-9]{22})/);
-  return m ? m[1] : "";
-}
 function mmss(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -410,37 +406,66 @@ if (!cancion) {
   $("revelar").onclick = abrir;
   $("cerrar").onclick = () => $("modal").classList.remove("abierta");
 
-  const trackId = idDeSpotify(cancion.spotify);
-  if (!trackId) {
-    estado.textContent = "⚠️ Falta el enlace de Spotify de esta carta";
-  } else {
-    btnPlay.onclick = () => { if (control) control.togglePlay(); };
-    $("reiniciar").onclick = () => { if (control) { control.seek(0); control.resume(); } };
+  const videos = (cancion.yt || []).filter(Boolean);
+  let player = null, intento = 0, sonando = false, reloj = null;
 
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
-      IFrameAPI.createController($("spotify"), { uri: "spotify:track:" + trackId, width: "100%", height: 80 }, (ctrl) => {
-        control = ctrl;
-        ctrl.addListener("ready", () => { btnPlay.disabled = false; estado.textContent = "Dale al play y adivina ⚡"; });
-        ctrl.addListener("playback_update", (e) => {
-          const d = e.data, sonando = !d.isPaused && !d.isBuffering;
-          btnPlay.innerHTML = d.isPaused ? ICONO_PLAY : ICONO_PAUSA;
-          tocadiscos.classList.toggle("sonando", !d.isPaused);
-          document.body.classList.toggle("sonando-on", sonando);
-          if (d.duration) {
-            $("barra").style.width = Math.min(100, (d.position / d.duration) * 100) + "%";
-            $("t1").textContent = mmss(d.position);
-            $("t2").textContent = mmss(d.duration);
+  function pintar(estadoYT) {
+    sonando = estadoYT === 1;
+    const enMarcha = estadoYT === 1 || estadoYT === 3;
+    btnPlay.innerHTML = enMarcha ? ICONO_PAUSA : ICONO_PLAY;
+    tocadiscos.classList.toggle("sonando", enMarcha);
+    document.body.classList.toggle("sonando-on", sonando);
+    if (estadoYT === 3) estado.textContent = "Cargando…";
+    else if (estadoYT === 1) estado.textContent = "Sonando… ¿de qué año es? 🤔";
+    else if (estadoYT === 2) estado.textContent = "En pausa";
+    else if (estadoYT === 0) estado.textContent = "¡Fin! ¿Lo tienes? 💘";
+  }
+  function progreso() {
+    if (!player || !player.getDuration) return;
+    const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    if (d > 0) {
+      $("barra").style.width = Math.min(100, (t / d) * 100) + "%";
+      $("t1").textContent = mmss(t * 1000);
+      $("t2").textContent = mmss(d * 1000);
+    }
+  }
+
+  if (!videos.length) {
+    estado.textContent = "⚠️ Falta el vídeo de esta carta";
+  } else {
+    btnPlay.onclick = () => {
+      if (!player) return;
+      sonando ? player.pauseVideo() : player.playVideo();
+    };
+    $("reiniciar").onclick = () => { if (player) { player.seekTo(0, true); player.playVideo(); } };
+
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player("yt", {
+        width: 200, height: 200, videoId: videos[0],
+        playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
+        events: {
+          onReady: () => {
+            btnPlay.disabled = false;
+            estado.textContent = "Dale al play y adivina ⚡";
+            reloj = setInterval(progreso, 500);
+          },
+          onStateChange: (ev) => pintar(ev.data),
+          onError: () => {
+            // si un vídeo no deja reproducirse fuera de YouTube, probamos el de reserva
+            intento++;
+            if (intento < videos.length) {
+              estado.textContent = "Cambiando de versión… 🪄";
+              player.loadVideoById(videos[intento]);
+            } else {
+              estado.textContent = "⚠️ Esta canción no se deja reproducir. Avísame y la cambio.";
+              btnPlay.disabled = true;
+            }
           }
-          if (d.isBuffering) estado.textContent = "Cargando…";
-          else if (!d.isPaused) estado.textContent = "Sonando… ¿de qué año es? 🤔";
-          else if (d.duration && d.position >= d.duration - 600) estado.textContent = "¡Fin! ¿Lo tienes? 💘";
-          else estado.textContent = "En pausa";
-        });
+        }
       });
     };
     const s = document.createElement("script");
-    s.src = "https://open.spotify.com/embed/iframe-api/v1";
-    s.async = true;
+    s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
   }
 }
