@@ -290,6 +290,75 @@
     color: #fff; text-decoration: none; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255, 61, 127, .7);
   }
 
+  /* ===== Tráiler ===== */
+  .cine { position: fixed; inset: 0; z-index: 30; background: #000; overflow: hidden; color: #fff; text-align: center; }
+  .cine::before, .cine::after { content: ""; position: absolute; left: 0; right: 0; height: 9vh; background: #000; z-index: 5; }
+  .cine::before { top: 0; } .cine::after { bottom: 0; }
+  .escena-t {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 28px; opacity: 0; pointer-events: none; transition: opacity .9s ease;
+  }
+  .escena-t.on { opacity: 1; pointer-events: auto; }
+  .frase { font-size: clamp(26px, 8vw, 36px); font-weight: 800; line-height: 1.2; letter-spacing: -.5px; }
+  .frase em { font-style: normal; background: linear-gradient(90deg, var(--rosa), var(--naranja)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .on .frase { animation: acercarse 4s ease-out forwards; }
+  @keyframes acercarse { from { transform: scale(.92); letter-spacing: 2px; filter: blur(6px); } 25% { filter: blur(0); } to { transform: scale(1.04); letter-spacing: -.5px; } }
+  .t-fondo { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(123, 47, 247, .45), transparent 65%); }
+  .t-rosa { background: radial-gradient(circle at 50% 55%, rgba(255, 61, 127, .45), transparent 65%); }
+  .t-vinilo {
+    width: 62vw; max-width: 280px; aspect-ratio: 1; border-radius: 50%; position: relative;
+    background: conic-gradient(from 30deg, transparent 0 8%, rgba(255,255,255,.15) 12%, transparent 18% 50%, rgba(255,255,255,.1) 62%, transparent 68%),
+      repeating-radial-gradient(circle, #0c0c0c 0 1.5px, #1d1d1d 1.5px 3px);
+    box-shadow: 0 0 0 5px #050505, 0 0 90px rgba(255, 61, 127, .55);
+  }
+  .t-vinilo::after { content: "?"; position: absolute; inset: 31%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 900; background: radial-gradient(circle at 35% 30%, #ff7aa8, var(--rosa) 45%, #c2185b); }
+  .on .t-vinilo { animation: caer 1.2s cubic-bezier(.2, 1.4, .4, 1) both, girar 1.4s linear .9s infinite; }
+  @keyframes caer { from { transform: translateY(-80vh) rotate(-200deg) scale(.6); } to { transform: none; } }
+  .destello { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 4; pointer-events: none; }
+  .destello.flash { animation: flash .5s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  .rayo-gigante { font-size: 120px; position: absolute; opacity: 0; filter: drop-shadow(0 0 30px #ffd23f); }
+  .on .rayo-gigante { animation: rayazo 1s ease-out 1.6s both; }
+  @keyframes rayazo { 0% { opacity: 0; transform: scale(3) rotate(-15deg); } 30% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(.9); } }
+  .anios { position: relative; width: 100%; height: 60vh; }
+  .anios span {
+    position: absolute; left: 50%; top: 50%; font-size: clamp(60px, 22vw, 110px); font-weight: 900; letter-spacing: -3px; opacity: 0;
+    background: linear-gradient(180deg, #ffd23f, var(--naranja), var(--rosa)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .on .anios span { animation: anio .8s ease-out both; }
+  @keyframes anio { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); filter: blur(10px); } 30% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(.95); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+  .pregunta { margin-top: 18px; font-size: clamp(40px, 13vw, 60px); font-weight: 900; color: #ffd23f; text-shadow: 0 0 30px rgba(255, 210, 63, .6); opacity: 0; }
+  .on .pregunta { animation: latigazo .7s cubic-bezier(.2, 1.6, .4, 1) 1.6s both; }
+  @keyframes latigazo { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  .magia-t { font-size: 36px; letter-spacing: 2px; margin-bottom: 20px; white-space: nowrap; }
+  .magia-t span { display: inline-block; opacity: 0; }
+  .on .magia-t span { animation: brotar .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes brotar { from { opacity: 0; transform: translateY(30px) scale(.2); } to { opacity: 1; transform: none; } }
+  .t-logo { font-family: "Pacifico", cursive; font-size: clamp(56px, 18vw, 84px); line-height: 1.1;
+    background: linear-gradient(90deg, #ffd1e3, var(--rosa), var(--naranja)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 30px rgba(255, 61, 127, .7)); }
+  .on .t-logo { animation: logo-in 1.4s cubic-bezier(.2, 1.3, .4, 1) both; }
+  @keyframes logo-in { from { opacity: 0; transform: scale(.5); filter: blur(12px) drop-shadow(0 0 30px rgba(255, 61, 127, .7)); } to { opacity: 1; transform: none; } }
+  .t-catorce { font-size: 22px; font-weight: 900; letter-spacing: 6px; color: #ffd23f; text-shadow: 0 0 16px rgba(255, 210, 63, .8); margin-top: 6px; opacity: 0; }
+  .on .t-catorce { animation: aparecer-s .8s ease 1s both; }
+  .t-lema { margin-top: 26px; font-size: 16px; letter-spacing: 1px; opacity: 0; line-height: 1.7; }
+  .on .t-lema { animation: aparecer-s .8s ease 1.8s both; }
+  .t-botones { margin-top: 30px; display: flex; gap: 12px; opacity: 0; }
+  .on .t-botones { animation: aparecer-s .8s ease 3s both; }
+  .t-botones .boton { padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 14px; text-decoration: none; color: #fff; }
+  .t-botones .a { background: linear-gradient(140deg, var(--rosa), var(--naranja)); }
+  .t-botones .b { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+  @keyframes aparecer-s { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .t-portada .t-play {
+    width: 96px; height: 96px; border-radius: 50%; margin-top: 30px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(140deg, var(--rosa), var(--naranja)); box-shadow: 0 0 0 10px rgba(255, 61, 127, .15), 0 10px 40px rgba(255, 61, 127, .6);
+    animation: latido 1.6s ease-in-out infinite;
+  }
+  .t-portada .t-play svg { width: 40px; fill: #fff; margin-left: 5px; }
+  .t-portada small { margin-top: 16px; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; opacity: .6; }
+  .t-barra { position: absolute; left: 0; bottom: 0; height: 3px; z-index: 6; width: 0; background: linear-gradient(90deg, var(--rosa), var(--naranja)); }
+
   /* ===== Reproductor de YouTube escondido (solo se oye) ===== */
   .oculto { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
   .pie {
@@ -437,6 +506,56 @@ if (param === "info") {
     const dx = e.clientX - x0; x0 = null;
     if (Math.abs(dx) > 40) ir(paso + (dx < 0 ? 1 : -1));
   });
+} else if (param === "video" || param === "trailer") {
+  document.body.insertAdjacentHTML("beforeend", `
+  <div class="cine" id="cine">
+    <div class="escena-t t-portada on" id="portada">
+      <div class="t-fondo"></div>
+      <div class="t-logo" style="font-size:44px">Hit♥Love</div>
+      <small style="margin-top:6px">Tráiler oficial</small>
+      <div class="t-play" id="verTrailer">${ICONO_PLAY}</div>
+      <small>Toca para empezar</small>
+    </div>
+    <div class="escena-t"><div class="frase">Hay canciones…</div></div>
+    <div class="escena-t"><div class="t-fondo t-rosa"></div><div class="frase">…que cuentan<br><em>nuestra historia</em></div></div>
+    <div class="escena-t"><div class="t-vinilo"></div><div class="rayo-gigante">⚡</div></div>
+    <div class="escena-t"><div class="anios">${[...new Set(CANCIONES.map(c => c.anio))].sort().map((a, i) => `<span style="animation-delay:${i * .82}s">${a}</span>`).join("")}</div></div>
+    <div class="escena-t"><div class="t-fondo"></div><div class="frase">${CANCIONES.length} cartas.<br>${CANCIONES.length} canciones.<br>Una sola pregunta:</div><div class="pregunta">¿De qué año es?</div></div>
+    <div class="escena-t"><div class="t-fondo t-rosa"></div><div class="magia-t">${["🏰", "🪄", "⚡", "🧚", "🗡️", "🦉"].map((e, i) => `<span style="animation-delay:${i * .18}s">${e}</span>`).join("")}</div><div class="frase">Con un poco<br>de <em>magia</em></div></div>
+    <div class="escena-t">
+      <div class="t-fondo t-rosa"></div>
+      <div class="t-logo">Hit♥Love</div>
+      <div class="t-catorce">⚡ 14 ⚡</div>
+      <div class="t-lema">Acerca el móvil · Escucha · Adivina<br><b>Muy pronto en tus manos 💘</b></div>
+      <div class="t-botones"><a class="boton b" href="?c=video">↺ Otra vez</a><a class="boton a" href="?c=info">¿Cómo se juega?</a></div>
+    </div>
+    <div class="destello" id="destello"></div>
+    <div class="t-barra" id="tbarra"></div>
+  </div>`);
+  // duración de cada escena en segundos (portada aparte)
+  const TIEMPOS = [3, 3.6, 3.4, 4.4, 4.2, 3.6, 0];
+  const escenas = [...document.querySelectorAll(".escena-t")];
+  const total = TIEMPOS.reduce((a, b) => a + b, 0);
+  function empezar() {
+    let t = 0;
+    const flash = () => { const d = $("destello"); d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash"); };
+    escenas.forEach((e, i) => {
+      if (i === 0) { e.classList.remove("on"); return; }
+      setTimeout(() => {
+        escenas.forEach((o) => o.classList.remove("on"));
+        e.classList.add("on");
+        if (i === 3) setTimeout(flash, 1600);
+        if (i === escenas.length - 1) flash();
+        if (navigator.vibrate && (i === 3 || i === escenas.length - 1)) navigator.vibrate(40);
+      }, t * 1000);
+      t += TIEMPOS[i - 1] || 0;
+    });
+    const barra = $("tbarra");
+    barra.style.transition = `width ${total}s linear`;
+    requestAnimationFrame(() => barra.style.width = "100%");
+  }
+  $("verTrailer").onclick = empezar;
+  window.__empezarTrailer = empezar;
 } else if (!cancion) {
   app.innerHTML = `
     <div class="logo">Hit<b>♥</b>Love</div>
